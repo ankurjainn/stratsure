@@ -48,7 +48,7 @@ def test_defects_show_fail_metrics_and_download():
     assert at.error[0].value.startswith("FAIL")
     assert metrics(at) == {"Errors": "2", "Warnings": "1", "Info": "0"}
     assert len(at.dataframe) == 3  # summary, findings, inventory
-    assert len(at.dataframe[1].value) == 4
+    assert len(at.dataframe[1].value) == 3
     assert at.get("download_button")
 
 
