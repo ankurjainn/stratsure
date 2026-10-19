@@ -91,7 +91,7 @@ All of these values live in `config.py`, so changing them needs no other code ed
 | `TREE_NAME_PATTERN` | `^[A-Z0-9]{11}\d{6}$` |
 | `SUSPECT_PATTERN` | letters and digits only, length 14–20, at least one letter and one digit, and not matching `TREE_NAME_PATTERN` |
 | Cross-check pairs | `primEligibilityTree` ↔ `"PD Tree"`, `TrustIndex` ↔ `"Trust Index"`, `DecisionTable` ↔ `"Decision Table"` |
-| Expected placement | `"Decision Table"`: rows 2–5; `"PD Tree"`, `"Trust Index"`: columns 2–6 (B–F) |
+| Expected placement | `"Decision Table"`: rows 2–5; `"PD Tree"`, `"Trust Index"`: columns 1–6 (A–F) |
 | `HEADER_SEARCH_ROWS` | `10` (the header row is searched for in the first 10 rows) |
 
 ## 6. Loading (`loader.py`)

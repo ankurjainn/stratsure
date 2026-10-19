@@ -56,8 +56,8 @@ CROSSCHECK_PAIRS = (
 # A name found elsewhere is still used, but gets an Info note.
 PLACEMENT = {
     "Decision Table": {"rows": (2, 5)},
-    "PD Tree": {"cols": (2, 6)},
-    "Trust Index": {"cols": (2, 6)},
+    "PD Tree": {"cols": (1, 6)},
+    "Trust Index": {"cols": (1, 6)},
 }
 
 # --- Check labels shown in the report ----------------------------------------------

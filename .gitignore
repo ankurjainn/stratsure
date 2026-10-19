@@ -7,3 +7,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+
+# Local tooling scratch (brainstorm mockups, plan ledgers)
+.superpowers/

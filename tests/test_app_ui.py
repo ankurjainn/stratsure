@@ -46,7 +46,7 @@ def test_defects_show_fail_metrics_and_download():
     })
     at = upload("UiSample.xlsx", data)
     assert at.error[0].value.startswith("FAIL")
-    assert metrics(at) == {"Errors": "2", "Warnings": "1", "Info": "1"}
+    assert metrics(at) == {"Errors": "2", "Warnings": "1", "Info": "0"}
     assert len(at.dataframe) == 3  # summary, findings, inventory
     assert len(at.dataframe[1].value) == 4
     assert at.get("download_button")
@@ -66,7 +66,7 @@ def test_severity_filter_narrows_findings():
 def test_golden_file_in_ui():
     at = upload(GOLDEN.name, GOLDEN.read_bytes())
     assert at.error[0].value.startswith("FAIL")
-    assert metrics(at) == {"Errors": "9", "Warnings": "6", "Info": "3"}
+    assert metrics(at) == {"Errors": "9", "Warnings": "6", "Info": "0"}
     assert len(at.dataframe[2].value) == 11  # tree inventory
 
 

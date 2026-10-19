@@ -51,7 +51,15 @@ def test_placement_info_decision_table_row_7():
     assert [(x.severity, x.check) for x in f] == [(Severity.INFO, "Tree placement")]
 
 
-def test_placement_info_pd_tree_column_a():
+def test_pd_tree_and_trust_index_column_a_is_expected():
+    for sheet, column, name in (("PD Tree", "primEligibilityTree", "CORFTETXRXS260720"),
+                                ("Trust Index", "TrustIndex", "CORFTTIXRXS260720")):
+        f = check_tree_crossref(make_rows([good_row()]), column, sheet, [TreeRef(name, sheet, "A3")])
+        assert f == []
+
+
+def test_placement_info_pd_tree_column_g():
     f = check_tree_crossref(make_rows([good_row()]), "primEligibilityTree", "PD Tree",
-                            [TreeRef("CORFTETXRXS260720", "PD Tree", "A3")])
-    assert len(f) == 1 and f[0].severity is Severity.INFO and f[0].cell == "A3"
+                            [TreeRef("CORFTETXRXS260720", "PD Tree", "G3")])
+    assert len(f) == 1 and f[0].severity is Severity.INFO and f[0].cell == "G3"
+    assert "columns A–F" in f[0].message

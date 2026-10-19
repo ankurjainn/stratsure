@@ -50,7 +50,7 @@ GOLDEN = Path(__file__).resolve().parents[1] / "CityFurniture_2482424.xlsx"
 @pytest.mark.skipif(not GOLDEN.exists(), reason="client sample workbook not present")
 def test_golden_cityfurniture():
     r = run_review(GOLDEN.read_bytes(), GOLDEN.name)
-    assert r.counts() == {Severity.ERROR: 9, Severity.WARNING: 6, Severity.INFO: 3}
+    assert r.counts() == {Severity.ERROR: 9, Severity.WARNING: 6, Severity.INFO: 0}
     assert r.passed is False and len(r.inventory) == 11
     undefined = {f.value: f.message for f in r.findings if f.check == "Tree used but not defined"}
     assert set(undefined) == {"CORFTTDXRNS260723", "CORFTTDXRNS260711", "CORFTTDXRNS260712",
@@ -60,4 +60,4 @@ def test_golden_cityfurniture():
     blanks = sorted((f.row, f.column) for f in r.findings if f.check == "LumberJack ≠ Y")
     assert blanks == [(2, "DecisionTable"), (2, "TrustIndex"), (3, "DecisionTable"), (3, "TrustIndex"),
                       (22, "DecisionTable"), (22, "TrustIndex")]
-    assert sorted(f.cell for f in r.findings if f.severity is Severity.INFO) == ["A10", "A17", "A3"]
+    assert not any(f.check == "Tree placement" for f in r.findings)  # PD Tree names sit in column A
