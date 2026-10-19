@@ -1,3 +1,15 @@
 # The app handles client data: never send usage statistics to Streamlit.
 [browser]
 gatherUsageStats = false
+
+# StratSure look: Synchrony yellow and black on a light page.
+[theme]
+base = "light"
+primaryColor = "#fbc600"
+backgroundColor = "#f6f7f9"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1f2328"
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false

@@ -10,3 +10,4 @@ __pycache__/
 
 # Local tooling scratch (brainstorm mockups, plan ledgers)
 .superpowers/
+.playwright-mcp/

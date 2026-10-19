@@ -1,4 +1,4 @@
-# Peer Reviewer
+# StratSure
 
 Upload a strategy workbook (.xlsx / .xlsm) and get a PASS/FAIL list of defects to fix before peer review sign-off.
 
@@ -27,7 +27,13 @@ It also warns about hidden leading/trailing spaces, values that look like a mist
 
 ## Run it
 
-Double-click **`run.bat`**. A browser tab opens at http://localhost:8501. Upload your workbook there.
+Double-click **`run.bat`**. A browser tab opens at http://localhost:8501 with three pages in the top bar:
+
+- **Review**: upload your workbook and see the results.
+- **Rules**: every check StratSure runs and what it expects (built from `reviewer/config.py`).
+- **Help**: how to run a review and fix common findings.
+
+Switching to Rules or Help and back keeps your last result on screen.
 
 Your file is checked in memory on your own machine. Nothing is saved or sent anywhere.
 
@@ -39,7 +45,7 @@ Your file is checked in memory on your own machine. Nothing is saved or sent any
 | **Warning** | Probably a mistake. Look at it before sign-off. |
 | **Info** | A note only, e.g. a tree name placed outside its usual rows/columns. |
 
-Each finding gives the sheet and cell (e.g. `SynApps MS` / `M14`), the value found, and what was expected. **Download report** saves the same results as an Excel file with Summary, Findings and Tree Inventory sheets.
+Results show a PASS/FAIL strip, Error/Warning/Info counts, a summary by check, the findings (switch between Errors, Warnings and Info), and a tree inventory showing how many SynApps rows use each tree. Each finding gives the cell and sheet (e.g. `M14 · SynApps MS`), the value found, and what was expected. **Download report** saves the same results as an Excel file with Summary, Findings and Tree Inventory sheets.
 
 ## Changing the rules
 
