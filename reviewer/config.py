@@ -24,6 +24,9 @@ SCORE_EXPECTED = "<num> <= ..<= <num>"
 
 LUMBERJACK_YES = "Y"
 NA_VALUE = "N/A"
+# LumberJack values that need no warning (compared after trimming). Anything else,
+# e.g. "Yes", is treated as not Y and warned about on the LumberJack cell.
+LUMBERJACK_KNOWN = ("Y", "y", "N", NA_VALUE, "")
 TREE_NAME_LENGTH = 17
 
 # 11 uppercase letters/digits followed by 6 digits, e.g. CORFTTDXRRS260713

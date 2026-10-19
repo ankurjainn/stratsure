@@ -2,6 +2,7 @@
 
 LumberJack = Y      -> both must be 17 characters.
 LumberJack not Y    -> both must be N/A (blank is a warning).
+An unrecognised LumberJack value (e.g. "Yes") is treated as not Y and gets a warning.
 """
 from reviewer import config
 from reviewer.loader import SynRow
@@ -40,6 +41,11 @@ def _check_yes(row: SynRow) -> list[Finding]:
 
 def _check_no(row: SynRow) -> list[Finding]:
     findings = []
+    flag = row.values[config.COL_LJ]
+    if flag.strip() not in config.LUMBERJACK_KNOWN:
+        findings.append(_finding(row, Severity.WARNING, config.CHECK_LJ_NO, config.COL_LJ,
+                                 f"Unrecognised LumberJack value '{flag}'; treated as not Y",
+                                 f"{config.LUMBERJACK_YES}, N or {config.NA_VALUE}"))
     for column in _DEPENDENT_COLUMNS:
         if column not in row.values:
             continue

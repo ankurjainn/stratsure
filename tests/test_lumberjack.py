@@ -1,3 +1,5 @@
+import pytest
+
 from reviewer.checks.lumberjack import check_lumberjack, is_lumberjack
 from reviewer.models import Severity
 from tests.helpers import good_row, make_rows
@@ -53,3 +55,16 @@ def test_lowercase_y_flagged_once_and_treated_as_y():
 def test_is_lumberjack_trims_and_ignores_case():
     rows = make_rows([good_row(LumberJack=" y "), good_row(LumberJack="N/A")])
     assert [is_lumberjack(r) for r in rows] == [True, False]
+
+
+@pytest.mark.parametrize("value", ["Yes", "No", "NA", "n/a", "N/A."])
+def test_unknown_lumberjack_value_warns_on_its_cell(value):
+    f = run(LumberJack=value, TrustIndex="N/A", DecisionTable="N/A")
+    assert len(f) == 1 and f[0].severity is Severity.WARNING and f[0].cell == "B2"
+    assert f[0].value == value and value in f[0].message
+
+
+@pytest.mark.parametrize("value", ["Y", "y", "N", "N/A", "", " N/A "])
+def test_known_lumberjack_values_do_not_warn(value):
+    assert not [x for x in run(LumberJack=value, TrustIndex="N/A", DecisionTable="N/A")
+                if x.severity is Severity.WARNING]
