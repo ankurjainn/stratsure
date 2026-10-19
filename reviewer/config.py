@@ -29,6 +29,13 @@ NA_VALUE = "N/A"
 LUMBERJACK_KNOWN = ("Y", "y", "N", NA_VALUE, "")
 TREE_NAME_LENGTH = 17
 
+# Values Excel shows for a failed formula. A checked cell holding one gets its own error message.
+EXCEL_ERRORS = frozenset({
+    "#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A", "#GETTING_DATA",
+    "#SPILL!", "#CALC!", "#FIELD!", "#BLOCKED!", "#CONNECT!", "#BUSY!", "#UNKNOWN!",
+})
+EXCEL_ERROR_MESSAGE = "Cell contains an Excel error value"
+
 # 11 uppercase letters/digits followed by 6 digits, e.g. CORFTTDXRRS260713
 TREE_NAME_PATTERN = re.compile(r"^[A-Z0-9]{11}\d{6}$", re.ASCII)
 

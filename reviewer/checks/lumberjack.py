@@ -9,6 +9,7 @@ from reviewer.loader import SynRow
 from reviewer.models import Finding, Severity
 
 _DEPENDENT_COLUMNS = (config.COL_TI, config.COL_DT)
+_FLAG_EXPECTED = f"{config.LUMBERJACK_YES}, N or {config.NA_VALUE}"
 
 
 def is_lumberjack(row: SynRow) -> bool:
@@ -31,8 +32,12 @@ def _check_yes(row: SynRow) -> list[Finding]:
     for column in _DEPENDENT_COLUMNS:
         if column not in row.values:
             continue
-        length = len(row.values[column].strip())
-        if length != config.TREE_NAME_LENGTH:
+        text = row.values[column].strip()
+        length = len(text)
+        if text in config.EXCEL_ERRORS:
+            findings.append(_finding(row, Severity.ERROR, config.CHECK_LJ_YES, column,
+                                     config.EXCEL_ERROR_MESSAGE, f"{config.TREE_NAME_LENGTH} characters"))
+        elif length != config.TREE_NAME_LENGTH:
             findings.append(_finding(row, Severity.ERROR, config.CHECK_LJ_YES, column,
                                      f"Expected {config.TREE_NAME_LENGTH} characters, found {length}",
                                      f"{config.TREE_NAME_LENGTH} characters"))
@@ -42,10 +47,12 @@ def _check_yes(row: SynRow) -> list[Finding]:
 def _check_no(row: SynRow) -> list[Finding]:
     findings = []
     flag = row.values[config.COL_LJ]
-    if flag.strip() not in config.LUMBERJACK_KNOWN:
+    if flag.strip() in config.EXCEL_ERRORS:
+        findings.append(_finding(row, Severity.ERROR, config.CHECK_LJ_NO, config.COL_LJ,
+                                 config.EXCEL_ERROR_MESSAGE, _FLAG_EXPECTED))
+    elif flag.strip() not in config.LUMBERJACK_KNOWN:
         findings.append(_finding(row, Severity.WARNING, config.CHECK_LJ_NO, config.COL_LJ,
-                                 f"Unrecognised LumberJack value '{flag}'; treated as not Y",
-                                 f"{config.LUMBERJACK_YES}, N or {config.NA_VALUE}"))
+                                 f"Unrecognised LumberJack value '{flag}'; treated as not Y", _FLAG_EXPECTED))
     for column in _DEPENDENT_COLUMNS:
         if column not in row.values:
             continue
@@ -55,6 +62,9 @@ def _check_no(row: SynRow) -> list[Finding]:
         if not text:
             findings.append(_finding(row, Severity.WARNING, config.CHECK_LJ_NO, column,
                                      f"Blank; expected {config.NA_VALUE}", config.NA_VALUE))
+        elif text in config.EXCEL_ERRORS:
+            findings.append(_finding(row, Severity.ERROR, config.CHECK_LJ_NO, column,
+                                     config.EXCEL_ERROR_MESSAGE, config.NA_VALUE))
         else:
             findings.append(_finding(row, Severity.ERROR, config.CHECK_LJ_NO, column,
                                      f"Expected {config.NA_VALUE} when LumberJack is not Y", config.NA_VALUE))

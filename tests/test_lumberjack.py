@@ -68,3 +68,17 @@ def test_unknown_lumberjack_value_warns_on_its_cell(value):
 def test_known_lumberjack_values_do_not_warn(value):
     assert not [x for x in run(LumberJack=value, TrustIndex="N/A", DecisionTable="N/A")
                 if x.severity is Severity.WARNING]
+
+
+@pytest.mark.parametrize("flag", ["Y", "N/A"])
+@pytest.mark.parametrize("error", ["#N/A", "#REF!", "#VALUE!", "#DIV/0!", "#NAME?", "#SPILL!"])
+def test_excel_error_value_gets_dedicated_error(flag, error):
+    f = run(LumberJack=flag, TrustIndex=error, DecisionTable="N/A" if flag != "Y" else "CORFTTDXRRS260713")
+    assert len(f) == 1 and f[0].severity is Severity.ERROR and f[0].cell == "D2"
+    assert f[0].message == "Cell contains an Excel error value" and f[0].value == error
+
+
+def test_excel_error_in_lumberjack_cell_is_error_not_unrecognised_warning():
+    f = run(LumberJack="#N/A", TrustIndex="N/A", DecisionTable="N/A")
+    assert [(x.severity, x.cell, x.message) for x in f] == [
+        (Severity.ERROR, "B2", "Cell contains an Excel error value")]

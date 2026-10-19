@@ -9,6 +9,8 @@ from reviewer.models import Finding, Severity
 def _problem(text: str) -> str | None:
     if not text:
         return "Score range is blank"
+    if text in config.EXCEL_ERRORS:
+        return config.EXCEL_ERROR_MESSAGE
     if not config.SCORE_PATTERN.match(text):
         message = "Score range format is wrong"
         if any(ch.isspace() and ch != " " for ch in text):

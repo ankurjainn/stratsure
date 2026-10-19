@@ -37,3 +37,8 @@ def test_padded_value_passes_format():
 
 def test_nbsp_explained():
     assert "non-standard space" in run("0 <=\xa0..<= 299")[0].message
+
+
+def test_excel_error_value_gets_dedicated_message():
+    f = run("#REF!")
+    assert len(f) == 1 and f[0].message == "Cell contains an Excel error value"
