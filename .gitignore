@@ -1,0 +1,9 @@
+# Client workbooks (contain client data) - never commit
+/*.xlsx
+/*.xlsm
+1stPrompt.txt
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
