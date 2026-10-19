@@ -38,6 +38,9 @@ class Report:
     file_name: str
     findings: list[Finding] = field(default_factory=list)
     inventory: list[TreeRef] = field(default_factory=list)
+    synapps_rows: int = 0  # data rows read from the SynApps sheet
+    # reference sheet -> defined tree name -> number of SynApps rows using it in the paired column
+    tree_usage: dict[str, dict[str, int]] = field(default_factory=dict)
 
     def counts(self) -> dict[Severity, int]:
         counts = _zero_counts()

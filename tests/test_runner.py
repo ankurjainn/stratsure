@@ -61,3 +61,18 @@ def test_golden_cityfurniture():
     assert blanks == [(2, "DecisionTable"), (2, "TrustIndex"), (3, "DecisionTable"), (3, "TrustIndex"),
                       (22, "DecisionTable"), (22, "TrustIndex")]
     assert not any(f.check == "Tree placement" for f in r.findings)  # PD Tree names sit in column A
+
+
+def test_report_counts_synapps_rows_and_tree_usage():
+    rows = [HDR, ROW, ROW, ["0 <= ..<= 999", "N/A", "CITYTETXXXB082225", "N/A", "N/A"]]
+    r = run_review(make_workbook({"SynApps MS": rows, **REF_SHEETS}), "x.xlsx")
+    assert r.synapps_rows == 3
+    assert r.tree_usage["PD Tree"] == {"CORFTETXRXS260720": 2}
+    assert r.tree_usage["Decision Table"] == {"CORFTTDXRRS260713": 2}
+
+
+@pytest.mark.skipif(not GOLDEN.exists(), reason="client sample workbook not present")
+def test_golden_row_count_and_usage():
+    r = run_review(GOLDEN.read_bytes(), GOLDEN.name)
+    assert r.synapps_rows == 25
+    assert sum(r.tree_usage["PD Tree"].values()) == 22  # every LumberJack = Y row
