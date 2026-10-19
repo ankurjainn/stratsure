@@ -1,6 +1,6 @@
 import pytest
 
-from reviewer.loader import WorkbookLoadError, load_workbook, read_synapps
+from reviewer.loader import WorkbookLoadError, formula_cache_finding, load_workbook, read_synapps
 from reviewer.models import Severity
 from tests.helpers import make_workbook
 
@@ -9,7 +9,7 @@ ROW = ["0 <= ..<= 299", "Y", "CORFTETXRXS260720", "CORFTTIXRXS260720", "CORFTTDX
 
 
 def read(sheet_rows, sheet_name="SynApps MS"):
-    return read_synapps(*load_workbook(make_workbook({sheet_name: sheet_rows})))
+    return read_synapps(load_workbook(make_workbook({sheet_name: sheet_rows}))[0])
 
 
 def test_reads_rows_with_cells():
@@ -70,6 +70,7 @@ def test_invalid_bytes_raise_load_error():
 
 def test_formula_without_cached_value_warns():
     # openpyxl writes formulas without a cached value, like non-Excel tools do
-    d = read([HDR, ["0 <= ..<= 299", "Y", "CORFTETXRXS260720", '="CORFTTIXRXS"&"260720"', "CORFTTDXRRS260713"]])
-    assert [f.severity for f in d.findings] == [Severity.WARNING]
-    assert "open the file in Excel" in d.findings[0].message
+    wbs = load_workbook(make_workbook({"SynApps MS": [
+        HDR, ["0 <= ..<= 299", "Y", "CORFTETXRXS260720", '="CORFTTIXRXS"&"260720"', "CORFTTDXRRS260713"]]}))
+    f = formula_cache_finding(*wbs, ["SynApps MS"])
+    assert f.severity is Severity.WARNING and "open the file in Excel" in f.message

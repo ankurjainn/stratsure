@@ -22,6 +22,30 @@ def make_workbook(sheets: dict[str, list[list]]) -> bytes:
     return buf.getvalue()
 
 
+def with_cached_values(data: bytes, sheet_number: int, cached: dict[str, str]) -> bytes:
+    """Give formula cells a saved (cached) text value, as Excel does when it saves a file.
+
+    openpyxl writes formulas as <c r="D2"><f>..</f><v /></c>; this rewrites them to
+    <c r="D2" t="str"><f>..</f><v>value</v></c>. An empty value mimics a formula returning "".
+    """
+    import re
+    import zipfile
+
+    src = zipfile.ZipFile(io.BytesIO(data))
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
+        for item in src.infolist():
+            content = src.read(item.filename)
+            if item.filename == f"xl/worksheets/sheet{sheet_number}.xml":
+                xml = content.decode()
+                for cell, value in cached.items():
+                    xml = re.sub(rf'<c r="{cell}"([^>]*)><f>(.*?)</f><v ?/>',
+                                 rf'<c r="{cell}"\1 t="str"><f>\2</f><v>{value}</v>', xml)
+                content = xml.encode()
+            dst.writestr(item, content)
+    return out.getvalue()
+
+
 def make_rows(records: list[dict[str, str]], start_row: int = 2) -> list[SynRow]:
     """SynRows with columns A-E in REQUIRED_COLUMNS order; only keys present in each record."""
     letters = {name: chr(ord("A") + i) for i, name in enumerate(config.REQUIRED_COLUMNS)}
