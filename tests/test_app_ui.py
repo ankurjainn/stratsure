@@ -89,3 +89,10 @@ def test_report_xlsx_not_rebuilt_on_filter_change(monkeypatch):
     at.multiselect[0].set_value(["Error"]).run()
     at.multiselect[0].set_value(["Warning"]).run()
     assert not at.exception and calls == ["cache.xlsx"]
+
+
+def test_banner_escapes_markdown_in_file_name():
+    hdr = ["championChallengerScore", "LumberJack", "primEligibilityTree", "TrustIndex", "DecisionTable"]
+    at = upload("client_data_*v2*.xlsx", make_workbook({"SynApps MS": [hdr, ["bad", "N/A", "X", None, None]]}))
+    banner = at.error[0].value
+    assert banner.startswith("FAIL") and r"client\_data\_\*v2\*" in banner

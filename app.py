@@ -1,4 +1,5 @@
 """Peer Reviewer: upload a strategy workbook and get a list of format and tree-name defects."""
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -8,6 +9,11 @@ from reviewer.loader import WorkbookLoadError
 from reviewer.models import Report, Severity
 from reviewer.report_excel import FINDING_COLUMNS, build_report_xlsx
 from reviewer.runner import run_review
+
+
+def _escape_markdown(text: str) -> str:
+    """Backslash-escape Markdown punctuation so a file name like 'a_b_c.xlsx' shows as typed."""
+    return re.sub(r"([\\`*_{}\[\]<>()#+\-.!|~$:])", r"\\\1", text)
 
 
 def findings_dataframe(report: Report) -> pd.DataFrame:
@@ -58,10 +64,11 @@ def main() -> None:
         st.stop()
 
     counts = report.counts()
+    shown_name = _escape_markdown(report.file_name)
     if report.passed:
-        st.success(f"PASS — no errors found in {report.file_name}")
+        st.success(f"PASS — no errors found in {shown_name}")
     else:
-        st.error(f"FAIL — {counts[Severity.ERROR]} error(s) found in {report.file_name}")
+        st.error(f"FAIL — {counts[Severity.ERROR]} error(s) found in {shown_name}")
     c1, c2, c3 = st.columns(3)
     c1.metric("Errors", counts[Severity.ERROR])
     c2.metric("Warnings", counts[Severity.WARNING])
