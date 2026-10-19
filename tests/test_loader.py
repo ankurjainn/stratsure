@@ -74,3 +74,11 @@ def test_formula_without_cached_value_warns():
         HDR, ["0 <= ..<= 299", "Y", "CORFTETXRXS260720", '="CORFTTIXRXS"&"260720"', "CORFTTDXRRS260713"]]}))
     f = formula_cache_finding(*wbs, ["SynApps MS"])
     assert f.severity is Severity.WARNING and "open the file in Excel" in f.message
+
+
+def test_duplicate_header_warns_naming_both_columns():
+    d = read([HDR + ["TrustIndex"], ROW + ["IGNORED"]])
+    assert d.rows[0].values["TrustIndex"] == "CORFTTIXRXS260720"
+    assert len(d.findings) == 1 and d.findings[0].severity is Severity.WARNING
+    assert "'TrustIndex'" in d.findings[0].message and "columns D and F" in d.findings[0].message
+    assert d.findings[0].cell == "F1"

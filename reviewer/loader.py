@@ -81,20 +81,33 @@ def _structure_error(message: str) -> Finding:
     return Finding(Severity.ERROR, config.CHECK_STRUCTURE, config.SYNAPPS_SHEET, message)
 
 
-def _find_header(ws: Worksheet) -> tuple[int, dict[str, int]]:
-    """Return (header_row, {column name: column index}) for the best-matching row; (0, {}) if none."""
-    by_row: dict[int, dict[str, int]] = {}
+def _find_header(ws: Worksheet) -> tuple[int, dict[str, list[int]]]:
+    """Return (header_row, {column name: column indexes, left to right}) for the best-matching row.
+
+    (0, {}) if none. A name listed more than once appears on the header row more than once.
+    """
+    by_row: dict[int, dict[str, list[int]]] = {}
     for cell in existing_cells(ws):
         if cell.row > config.HEADER_SEARCH_ROWS:
             continue
         name = _text(cell.value).strip()
         if name in config.REQUIRED_COLUMNS:
-            by_row.setdefault(cell.row, {}).setdefault(name, cell.column)
+            by_row.setdefault(cell.row, {}).setdefault(name, []).append(cell.column)
     best_row, best_cols = 0, {}
     for row in sorted(by_row):
         if len(by_row[row]) > len(best_cols):
             best_row, best_cols = row, by_row[row]
     return best_row, best_cols
+
+
+def _duplicate_header(sheet_name: str, header_row: int, name: str, columns: list[int]) -> Finding:
+    letters = [get_column_letter(c) for c in columns]
+    return Finding(
+        Severity.WARNING, config.CHECK_STRUCTURE, sheet_name,
+        f"Column '{name}' appears more than once on row {header_row} "
+        f"(columns {', '.join(letters[:-1])} and {letters[-1]}); only column {letters[0]} was checked",
+        cell=f"{letters[1]}{header_row}", row=header_row, column=name,
+    )
 
 
 def _merged_values(ws: Worksheet, columns: set[int], header_row: int) -> dict[tuple[int, int], Any]:
@@ -116,7 +129,8 @@ def read_synapps(values_wb: Workbook) -> SynappsData:
 
     ws = values_wb[sheet_name]
     data = SynappsData(findings=[name_warning] if name_warning else [])
-    header_row, cols = _find_header(ws)
+    header_row, header_cols = _find_header(ws)
+    cols = {name: columns[0] for name, columns in header_cols.items()}
     if not cols:
         data.findings.append(_structure_error(
             f"Header row not found in the first {config.HEADER_SEARCH_ROWS} rows "
@@ -125,6 +139,8 @@ def read_synapps(values_wb: Workbook) -> SynappsData:
         return data
 
     data.present_columns = set(cols)
+    data.findings.extend(_duplicate_header(sheet_name, header_row, name, columns)
+                         for name, columns in header_cols.items() if len(columns) > 1)
     missing = [c for c in config.REQUIRED_COLUMNS if c not in cols]
     if missing:
         data.findings.append(_structure_error(
