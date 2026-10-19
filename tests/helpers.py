@@ -4,6 +4,7 @@ import io
 import openpyxl
 
 from reviewer import config
+from reviewer.loader import SynRow
 
 
 def make_workbook(sheets: dict[str, list[list]]) -> bytes:
@@ -19,6 +20,17 @@ def make_workbook(sheets: dict[str, list[list]]) -> bytes:
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
+
+
+def make_rows(records: list[dict[str, str]], start_row: int = 2) -> list[SynRow]:
+    """SynRows with columns A-E in REQUIRED_COLUMNS order; only keys present in each record."""
+    letters = {name: chr(ord("A") + i) for i, name in enumerate(config.REQUIRED_COLUMNS)}
+    rows = []
+    for i, record in enumerate(records):
+        r = start_row + i
+        rows.append(SynRow(row=r, values=dict(record),
+                           cells={name: f"{letters[name]}{r}" for name in record}))
+    return rows
 
 
 def good_row(**overrides) -> dict[str, str]:
