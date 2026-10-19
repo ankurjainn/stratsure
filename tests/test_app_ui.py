@@ -68,3 +68,24 @@ def test_golden_file_in_ui():
     assert at.error[0].value.startswith("FAIL")
     assert metrics(at) == {"Errors": "9", "Warnings": "6", "Info": "3"}
     assert len(at.dataframe[2].value) == 11  # tree inventory
+
+
+def test_report_xlsx_not_rebuilt_on_filter_change(monkeypatch):
+    import streamlit as st
+
+    import reviewer.report_excel as report_excel
+
+    calls = []
+    real_build = report_excel.build_report_xlsx
+
+    def counting_build(report, run_at=None):
+        calls.append(report.file_name)
+        return real_build(report, run_at)
+
+    monkeypatch.setattr(report_excel, "build_report_xlsx", counting_build)
+    st.cache_data.clear()
+    hdr = ["championChallengerScore", "LumberJack", "primEligibilityTree", "TrustIndex", "DecisionTable"]
+    at = upload("cache.xlsx", make_workbook({"SynApps MS": [hdr, ["bad", "N/A", "X", None, None]]}))
+    at.multiselect[0].set_value(["Error"]).run()
+    at.multiselect[0].set_value(["Warning"]).run()
+    assert not at.exception and calls == ["cache.xlsx"]

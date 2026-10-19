@@ -23,6 +23,12 @@ def _review(data: bytes, file_name: str) -> Report:
     return run_review(data, file_name)
 
 
+@st.cache_data(max_entries=20, show_spinner=False)
+def _report_xlsx(report: Report) -> bytes:
+    """The download file, built once per report instead of on every rerun (e.g. each filter change)."""
+    return build_report_xlsx(report)
+
+
 def _summary_frame(report: Report) -> pd.DataFrame:
     return pd.DataFrame(
         [[check, c[Severity.ERROR], c[Severity.WARNING], c[Severity.INFO]]
@@ -84,7 +90,7 @@ def main() -> None:
 
     st.download_button(
         "Download report (.xlsx)",
-        data=build_report_xlsx(report),
+        data=_report_xlsx(report),
         file_name=f"{Path(upload.name).stem}_review.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
