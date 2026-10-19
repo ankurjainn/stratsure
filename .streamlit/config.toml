@@ -1,0 +1,3 @@
+# The app handles client data: never send usage statistics to Streamlit.
+[browser]
+gatherUsageStats = false
