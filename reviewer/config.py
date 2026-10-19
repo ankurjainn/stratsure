@@ -18,8 +18,8 @@ REQUIRED_COLUMNS = (COL_SCORE, COL_LJ, COL_PD, COL_TI, COL_DT)
 HEADER_SEARCH_ROWS = 10
 
 # --- Value rules --------------------------------------------------------------
-# e.g. "0 <= ..<= 299"
-SCORE_PATTERN = re.compile(r"^\d+ <= \.\.<= \d+$")
+# e.g. "0 <= ..<= 299". re.ASCII: \d would otherwise accept full-width digits like "０".
+SCORE_PATTERN = re.compile(r"^\d+ <= \.\.<= \d+$", re.ASCII)
 SCORE_EXPECTED = "<num> <= ..<= <num>"
 
 LUMBERJACK_YES = "Y"
@@ -27,7 +27,7 @@ NA_VALUE = "N/A"
 TREE_NAME_LENGTH = 17
 
 # 11 uppercase letters/digits followed by 6 digits, e.g. CORFTTDXRRS260713
-TREE_NAME_PATTERN = re.compile(r"^[A-Z0-9]{11}\d{6}$")
+TREE_NAME_PATTERN = re.compile(r"^[A-Z0-9]{11}\d{6}$", re.ASCII)
 
 # A letters/digits-only value of this length that is not a valid tree name
 # is reported as a probable malformed tree name.

@@ -60,3 +60,8 @@ def test_padded_name_is_found_and_warned():
 def test_duplicate_name_keeps_all_locations():
     s = scan(grid({"A1": "CORFTETXRXS260720", "C5": "CORFTETXRXS260720"}))
     assert [r.cell for r in s.refs] == ["A1", "C5"]
+
+
+def test_full_width_digits_are_not_a_tree_name():
+    s = scan([["CORFTTDXRRS２６０７１３"]])
+    assert s.refs == []

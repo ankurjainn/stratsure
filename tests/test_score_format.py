@@ -15,7 +15,8 @@ def test_valid(v):
 
 
 @pytest.mark.parametrize("v", ["0 <=..<= 299", "0<= ..<= 299", "0 <= .. <= 299",
-                               "0 <= ..<=", "<= ..<= 299", "0 - 299"])
+                               "0 <= ..<=", "<= ..<= 299", "0 - 299",
+                               "０ <= ..<= 299", "0 <= ..<= ２９９"])
 def test_malformed(v):
     f = run(v)
     assert len(f) == 1 and f[0].severity is Severity.ERROR and f[0].cell == "A2"
